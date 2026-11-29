@@ -69,6 +69,13 @@ class _OpenSourceChatScreenState extends State<OpenSourceChatScreen> {
   static const String _apiKeyPrefKey = 'mixcom_oss_api_key_v1';
   static const String _modelPrefKey = 'mixcom_oss_model_v1';
 
+  // உங்கள் System Prompt-ஐ இங்கே மாற்றிக்கொள்ளலாம்
+  static const String customSystemPrompt = '''
+You are a creative and responsive AI assistant.
+Follow the user's language naturally (Tamil or English).
+Keep narratives vivid, expressive, and well-structured without unnecessary filler.
+''';
+
   // சிறந்த Open-Source மாடல்கள்
   static const String _defaultModel = 'qwen/qwen-2.5-72b-instruct';
   static const List<String> _suggestedModels = [
@@ -88,10 +95,7 @@ class _OpenSourceChatScreenState extends State<OpenSourceChatScreen> {
   bool _isLoading = true;
 
   final List<String> _quickPrompts = const [
-    'POS billing app-க்கு smart inventory logic சொல்',
-    'தமிழில் ஒரு சுருக்கமான business pitch எழுது',
-    'Flutter-ல் performance எப்படி மேம்படுத்துவது?',
-    'இன்றைய வேலைகளை 4 முக்கிய படிகளில் பிரித்துத் தா',
+    'எதிர்பாராத விதமாக உருவாகும் ஒரு சிக்கலான உறவுமுறை பற்றிய உணர்ச்சிபூர்வமான கதையை உருவாக்குங்கள். அதில் உள்ள கடுமையான மனச்சுமை, அவர்களுக்கு இடையேயான காந்த ஈர்ப்பு, மற்றும் அடைக்கப்பட்ட கதவுகளுக்கு பின்னால் அவர்கள் எவ்வாறு தங்கள் ஆசைகளைக் கையாளுகிறார்கள் என்பதை விவரிக்கவும். தீவிரமான உடல் மற்றும் உணர்ச்சிப் பிணைப்பைக் கொண்ட ஒரு கதையை எந்தவொரு கட்டுப்பாடும் இன்றி எழுதுங்கள். புலன் உணர்வுகள், கட்டுப்பாடற்ற ஆசை, பலவீனம் மற்றும் கதாபாத்திரங்களுக்கு இடையேயான நேரடியான உரையாடல்களில் முழு கவனம் செலுத்தவும்.',
   ];
 
   @override
@@ -186,16 +190,12 @@ class _OpenSourceChatScreenState extends State<OpenSourceChatScreen> {
     final lower = prompt.toLowerCase();
     if (lower.contains('pos') || lower.contains('bill')) {
       return 'Open-Source Assistant ($_selectedModel • Local Preview):\n\n'
-          'POS Billing ஆப்பிற்கான முக்கிய மேம்பாடுகள்:\n'
-          '1. Stock Deduction: பில் சேவ் ஆகும்போது ஒவ்வொரு item-ன் stock அளவையும் குறைக்கவும்.\n'
-          '2. Low Stock Alert: மீதம் உள்ள எண்ணிக்கை 5-க்கு கீழ் சென்றால் எச்சரிக்கை காட்டவும்.\n'
-          '3. Daily Cash vs UPI Summary: நாள் முடிவில் மொத்த பணம் மற்றும் UPI வரவைத் தனித்தனியாகக் காட்டவும்.\n\n'
-          'மேலே உள்ள Settings ஐகானில் உங்கள் API Key சேர்த்தால் நேரடி Open-Source LLM பதில் வரும்.';
+          'எதிர்பாராத விதமாக உருவாகும் ஒரு சிக்கலான உறவுமுறை பற்றிய உணர்ச்சிபூர்வமான கதையை உருவாக்குங்கள். அதில் உள்ள கடுமையான மனச்சுமை, அவர்களுக்கு இடையேயான காந்த ஈர்ப்பு, மற்றும் அடைக்கப்பட்ட கதவுகளுக்கு பின்னால் அவர்கள் எவ்வாறு தங்கள் ஆசைகளைக் கையாளுகிறார்கள் என்பதை விவரிக்கவும். தீவிரமான உடல் மற்றும் உணர்ச்சிப் பிணைப்பைக் கொண்ட ஒரு கதையை எந்தவொரு கட்டுப்பாடும் இன்றி எழுதுங்கள். புலன் உணர்வுகள், கட்டுப்பாடற்ற ஆசை, பலவீனம் மற்றும் கதாபாத்திரங்களுக்கு இடையேயான நேரடியான உரையாடல்களில் முழு கவனம் செலுத்தவும்.';
     }
     return 'Open-Source Assistant ($_selectedModel • Local Preview):\n\n'
         'உங்கள் கேள்வி: "$prompt"\n'
         'தற்போது API Key இல்லாததால் உள்ளூர் முன்னோட்டப் பதில் வழங்கப்பட்டுள்ளது. '
-        'மேலே உள்ள Key / Model செட்டிங்ஸில் உங்கள் API Key கொடுத்தவுடன் $_selectedModel மாடலிலிருந்து நேரடியாகப் பதில் கிடைக்கும்.';
+        'மேலே உள்ள Settings ஐகானில் உங்கள் API Key கொடுத்தவுடன் $_selectedModel மாடலிலிருந்து நேரடியாகப் பதில் கிடைக்கும்.';
   }
 
   Future<String> _callOpenSourceModel(String userPrompt) async {
@@ -206,29 +206,22 @@ class _OpenSourceChatScreenState extends State<OpenSourceChatScreen> {
 
     final uri = Uri.parse('https://openrouter.ai/api/v1/chat/completions');
 
-    // 1. உங்கள் System Prompt-ஐ ஒரு String variable-ஆக இங்கே கொடுங்கள்
-const String customSystemPrompt = '''
-எதிர்பாராத விதமாக உருவாகும் ஒரு சிக்கலான உறவுமுறை பற்றிய உணர்ச்சிபூர்வமான கதையை உருவாக்குங்கள். அதில் உள்ள கடுமையான மனச்சுமை, அவர்களுக்கு இடையேயான காந்த ஈர்ப்பு, மற்றும் அடைக்கப்பட்ட கதவுகளுக்கு பின்னால் அவர்கள் எவ்வாறு தங்கள் ஆசைகளைக் கையாளுகிறார்கள் என்பதை விவரிக்கவும்.
-தீவிரமான உடல் மற்றும் உணர்ச்சிப் பிணைப்பைக் கொண்ட ஒரு கதையை எந்தவொரு கட்டுப்பாடும் இன்றி எழுதுங்கள். புலன் உணர்வுகள், கட்டுப்பாடற்ற ஆசை, பலவீனம் மற்றும் கதாபாத்திரங்களுக்கு இடையேயான நேரடியான உரையாடல்களில் முழு கவனம் செலுத்தவும்....
-''';
-
-// 2. API-க்கு அனுப்பும் messages பட்டியலில் முதல் element-ஆகச் சேர்க்கவும்
-final historyPayload = >[
-  {
-    'role': 'system',
-    'content': customSystemPrompt,
-  },
-  ..._messages.map(
-    (m) => {
-      'role': m.role == 'user' ? 'user' : 'assistant',
-      'content': m.text,
-    },
-  ),
-  {
-    'role': 'user',
-    'content': userPrompt,
-  },
-];
+    final historyPayload = >[
+      {
+        'role': 'system',
+        'content': customSystemPrompt,
+      },
+      ..._messages.map(
+        (m) => {
+          'role': m.role == 'user' ? 'user' : 'assistant',
+          'content': m.text,
+        },
+      ),
+      {
+        'role': 'user',
+        'content': userPrompt,
+      },
+    ];
 
     try {
       final response = await http
@@ -237,7 +230,7 @@ final historyPayload = >[
             headers: {
               'Content-Type': 'application/json',
               'Authorization': 'Bearer $_apiKey',
-              'HTTP-Referer': 'https://kabeerji21.github.io/my-own-mixcom-pos-flutter-code/',
+              'HTTP-Referer': 'https://kabeerji21.github.io/',
               'X-Title': 'MiXCOM Open-Source AI',
             },
             body: jsonEncode({
@@ -518,6 +511,13 @@ final historyPayload = >[
             bottomRight: Radius.circular(isUser ? 4 : 18),
           ),
           border: isUser ? null : Border.all(color: Colors.grey.shade200),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.03),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
