@@ -206,22 +206,21 @@ Keep narratives vivid, expressive, and well-structured without unnecessary fille
 
     final uri = Uri.parse('https://openrouter.ai/api/v1/chat/completions');
 
-    final historyPayload = >[
-      {
-        'role': 'system',
-        'content': customSystemPrompt,
-      },
-      ..._messages.map(
-        (m) => {
-          'role': m.role == 'user' ? 'user' : 'assistant',
-          'content': m.text,
-        },
-      ),
-      {
-        'role': 'user',
-        'content': userPrompt,
-      },
-    ];
+final historyPayload = [
+  {
+    'role': 'system',
+    'content': customSystemPrompt,
+  },
+  for (final m in _messages)
+    {
+      'role': m.role == 'user' ? 'user' : 'assistant',
+      'content': m.text,
+    },
+  {
+    'role': 'user',
+    'content': userPrompt,
+  },
+];
 
     try {
       final response = await http
