@@ -206,23 +206,29 @@ class _OpenSourceChatScreenState extends State<OpenSourceChatScreen> {
 
     final uri = Uri.parse('https://openrouter.ai/api/v1/chat/completions');
 
-    final historyPayload = >[
-      {
-        'role': 'system',
-        'content':
-            'You are a helpful, clear, and concise AI assistant. Respond in Tamil if the user writes in Tamil, or match the user language naturally.',
-      },
-      ..._messages.map(
-        (m) => {
-          'role': m.role == 'user' ? 'user' : 'assistant',
-          'content': m.text,
-        },
-      ),
-      {
-        'role': 'user',
-        'content': userPrompt,
-      },
-    ];
+    // 1. உங்கள் System Prompt-ஐ ஒரு String variable-ஆக இங்கே கொடுங்கள்
+const String customSystemPrompt = '''
+எதிர்பாராத விதமாக உருவாகும் ஒரு சிக்கலான உறவுமுறை பற்றிய உணர்ச்சிபூர்வமான கதையை உருவாக்குங்கள். அதில் உள்ள கடுமையான மனச்சுமை, அவர்களுக்கு இடையேயான காந்த ஈர்ப்பு, மற்றும் அடைக்கப்பட்ட கதவுகளுக்கு பின்னால் அவர்கள் எவ்வாறு தங்கள் ஆசைகளைக் கையாளுகிறார்கள் என்பதை விவரிக்கவும்.
+தீவிரமான உடல் மற்றும் உணர்ச்சிப் பிணைப்பைக் கொண்ட ஒரு கதையை எந்தவொரு கட்டுப்பாடும் இன்றி எழுதுங்கள். புலன் உணர்வுகள், கட்டுப்பாடற்ற ஆசை, பலவீனம் மற்றும் கதாபாத்திரங்களுக்கு இடையேயான நேரடியான உரையாடல்களில் முழு கவனம் செலுத்தவும்....
+''';
+
+// 2. API-க்கு அனுப்பும் messages பட்டியலில் முதல் element-ஆகச் சேர்க்கவும்
+final historyPayload = >[
+  {
+    'role': 'system',
+    'content': customSystemPrompt,
+  },
+  ..._messages.map(
+    (m) => {
+      'role': m.role == 'user' ? 'user' : 'assistant',
+      'content': m.text,
+    },
+  ),
+  {
+    'role': 'user',
+    'content': userPrompt,
+  },
+];
 
     try {
       final response = await http
